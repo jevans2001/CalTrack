@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalTrack – Archer Aviation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#e8e8e8;font-family:Inter,sans-serif;font-size:13px;min-height:100vh}
+input,select,textarea{background:#0a0a0a;border:1px solid #2a2a2a;color:#e8e8e8;border-radius:6px;padding:7px 11px;font-family:inherit;font-size:12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#e02020}
+select option{background:#111}
+textarea{resize:vertical;min-height:60px}
+button{cursor:pointer;border:none;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:7px 13px}
+.btn-r{background:#e02020;color:#fff}.btn-r:hover{background:#c41a1a}
+.btn-g{background:transparent;color:#888;border:1px solid #2a2a2a}.btn-g:hover{background:#161616;color:#e8e8e8}
+.btn-d{background:transparent;color:#ef4444;border:1px solid #3a1010}.btn-d:hover{background:#1a0505}
+.btn-sm{padding:4px 9px;font-size:11px}
+.card{background:#111;border:1px solid #222;border-radius:8px;padding:18px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow-y:auto}
+.modal{background:#111;border:1px solid #2a2a2a;border-top:3px solid #e02020;border-radius:8px;width:100%;max-width:600px;padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.06em}
+.sidebar{width:200px;background:#111;border-right:1px solid #222;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column}
+.sb-head{background:#e02020;padding:15px}
+.sb-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:.06em}
+.sb-sub{font-size:9px;color:rgba(255,255,255,.55);margin-top:2px;text-transform:uppercase;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 14px;color:#555;cursor:pointer;font-size:12px;border-left:3px solid transparent}
+.nav-item:hover{color:#e8e8e8;background:#161616}
+.nav-item.on{color:#fff;background:#161616;border-left-color:#e02020}
+.nav-item i{font-size:15px}
+.sb-foot{border-top:1px solid #222;padding:12px 14px;margin-top:auto}
+.main{margin-left:200px;padding:22px;min-height:100vh}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.page-title{font-size:17px;font-weight:600;color:#fff}
+.page-sub{font-size:10px;color:#555;margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:#111;border:1px solid #222;border-radius:8px;padding:12px 14px;border-top:2px solid #222}
+.stat-n{font-size:24px;font-weight:700;margin-bottom:1px}
+.stat-l{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.04em}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters input,.filters select{width:auto;min-width:110px;padding:6px 9px;font-size:11px}
+.filters .sw{position:relative;flex:1;min-width:140px}
+.filters .sw i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#555;font-size:14px}
+.filters .sw input{padding-left:28px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{background:#161616;color:#555;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:8px 9px;text-align:left;border-bottom:1px solid #222;white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:#888}
+tbody tr{border-bottom:1px solid #161616}
+tbody tr:hover{background:#161616}
+tbody td{padding:8px 9px;vertical-align:middle;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;background:#1a1a1a;color:#555;border:1px solid #2a2a2a;font-family:monospace}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500}
+.b-ok{background:#052e16;color:#22c55e;border:1px solid #14532d}
+.b-soon{background:#1c1308;color:#f59e0b;border:1px solid #451a03}
+.b-ov{background:#1a0505;color:#ef4444;border:1px solid #450a0a}
+.row-ov{background:rgba(239,68,68,.03)}.row-ov td{color:#ef4444}
+.row-soon{background:rgba(245,158,11,.03)}.row-soon td{color:#f59e0b}
+.empty{text-align:center;padding:48px 20px;color:#444}
+.empty i{font-size:36px;display:block;margin-bottom:8px}
+.toast{position:fixed;bottom:18px;right:18px;background:#1a1a1a;border:1px solid #2a2a2a;border-left:3px solid #e02020;border-radius:6px;padding:10px 14px;font-size:12px;z-index:200;display:flex;align-items:center;gap:8px;max-width:260px}
+.toast.ok{border-left-color:#22c55e}.toast.warn{border-left-color:#f59e0b}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:#111;border:1px solid #2a2a2a;border-top:3px solid #e02020;border-radius:8px;padding:32px;width:100%;max-width:360px}
+.auth-logo{text-align:center;margin-bottom:22px}
+.auth-logo h1{font-size:20px;font-weight:700;color:#fff;letter-spacing:.07em}
+.auth-logo p{font-size:9px;color:#555;margin-top:3px;text-transform:uppercase;letter-spacing:.08em}
+.alert{padding:9px 12px;border-radius:6px;font-size:11px;margin-bottom:12px;display:flex;gap:7px;align-items:flex-start}
+.alert i{flex-shrink:0;margin-top:1px}
+.a-err{background:#1a0505;border:1px solid #450a0a;color:#ef4444}
+.a-ok{background:#052e16;border:1px solid #14532d;color:#22c55e}
+.a-info{background:#0a0f1a;border:1px solid #1a2a3a;color:#6ab0f5}
+.divider{display:flex;align-items:center;gap:8px;margin:12px 0;color:#444;font-size:10px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#222}
+.step-bar{display:flex;gap:5px;margin-bottom:16px}
+.step-seg{flex:1;height:3px;border-radius:2px}
+.pw-bar{height:3px;background:#1a1a1a;border-radius:2px;margin-top:4px}
+.pw-fill{height:3px;border-radius:2px}
+.hint{font-size:10px;color:#555;margin-top:3px}
+.hint.ok{color:#22c55e}
+.av{width:28px;height:28px;border-radius:50%;background:#e02020;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.ab{display:flex;gap:4px;align-items:center}
+.eprev{background:#0a0a0a;border:1px solid #2a2a2a;border-radius:6px;padding:12px;font-family:monospace;font-size:10px;color:#888;line-height:1.9;white-space:pre-wrap;margin-top:6px}
+@media(max-width:700px){.sidebar{display:none}.main{margin-left:0;padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.full{grid-column:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useEffect,useMemo,useRef,useCallback} = React;
+const c = React.createElement;
+
+// ── Config ─────────────────────────────────────────────────────────────
+const DOMAIN = 'archer.com';
+const INVITE  = 'password123';
+const UK = 'ct_u4'; const RK = 'ct_r4'; const SK = 'ct_s4';
+
+// ── Storage ─────────────────────────────────────────────────────────────
+const load = (k,fb) => { try { const v=localStorage.getItem(k); return v?JSON.parse(v):fb } catch(e){ return fb } };
+const save = (k,v)  => { try { localStorage.setItem(k,JSON.stringify(v)) } catch(e){} };
+
+// ── Data ─────────────────────────────────────────────────────────────────
+const FREQS   = ['Daily','Weekly','Monthly','Quarterly','Semi-Annual','Annual','Bi-Annual'];
+const CTYPES  = ['Dimensional','Electrical','Pressure','Temperature','Mass/Weight','Force','Torque','Flow','Optical','Vibration','Other'];
+const AREAS   = ['Lab A','Lab B','Production Floor','QA Room','Metrology','Field','Clean Room','Other'];
+
+const SEED = [
+  {id:1,eid:'EQ-001',ename:'Digital Caliper',      ctype:'Dimensional', area:'Lab A',         ldate:'2025-01-15',ddate:'2026-01-15',freq:'Annual',      notes:'NIST traceable cert required',owner:'J. Smith', email:'jsmith@archer.com'},
+  {id:2,eid:'EQ-002',ename:'Pressure Gauge',        ctype:'Pressure',    area:'Production Floor',ldate:'2024-11-01',ddate:'2025-05-01',freq:'Semi-Annual',notes:'Max 300 PSI range',           owner:'A. Torres',email:'atorres@archer.com'},
+  {id:3,eid:'EQ-003',ename:'Thermocouple Ref',      ctype:'Temperature', area:'Metrology',     ldate:'2025-02-20',ddate:'2025-05-20',freq:'Quarterly',   notes:'K-type, check ice point',      owner:'B. Chen',  email:'bchen@archer.com'},
+  {id:4,eid:'EQ-004',ename:'Torque Wrench 50Nm',    ctype:'Torque',      area:'Lab B',         ldate:'2025-03-01',ddate:'2026-03-01',freq:'Annual',      notes:'',                             owner:'J. Smith', email:'jsmith@archer.com'},
+  {id:5,eid:'EQ-005',ename:'Load Cell 500kg',       ctype:'Force',       area:'QA Room',       ldate:'2024-10-15',ddate:'2025-04-15',freq:'Semi-Annual',notes:'Deadweight calibration',        owner:'M. Patel', email:'mpatel@archer.com'}
+];
+
+// ── Helpers ──────────────────────────────────────────────────────────────
+const getStatus = (ddate, warn) => {
+  warn = warn || 30;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const d   = new Date(ddate); d.setHours(0,0,0,0);
+  const diff = Math.floor((d - now) / 86400000);
+  if (diff < 0)    return 'Overdue';
+  if (diff <= warn) return 'Due Soon';
+  return 'Current';
+};
+const fmt     = d => { if(!d) return '--'; const p=d.split('-'); return p[1]+'/'+p[2]+'/'+p[0]; };
+const daysTil = d => { const n=new Date(); n.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); return Math.floor((x-n)/86400000); };
+const ini     = n => n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const pwScore = p => { if(!p) return 0; let s=0; if(p.length>=8)s++; if(p.length>=12)s++; if(/[A-Z]/.test(p))s++; if(/[0-9]/.test(p))s++; if(/[^A-Za-z0-9]/.test(p))s++; return Math.min(s,4); };
+const PW_COL  = ['','#ef4444','#f59e0b','#4d8ef5','#22c55e'];
+const PW_LBL  = ['','Weak','Fair','Good','Strong'];
+
+// ── Small components ──────────────────────────────────────────────────────
+function StatusBadge({status}) {
+  const cls = status==='Current'?'badge b-ok':status==='Due Soon'?'badge b-soon':'badge b-ov';
+  const ico = status==='Current'?'ti-circle-check':status==='Due Soon'?'ti-clock-exclamation':'ti-alert-triangle';
+  return c('span',{className:cls}, c('i',{className:'ti '+ico,style:{fontSize:'9px'}}), status);
+}
+
+function Toast({msg,type,onDone}) {
+  useEffect(()=>{ const t=setTimeout(onDone,3000); return ()=>clearTimeout(t); },[]);
+  const col = type==='ok'?'#22c55e':type==='warn'?'#f59e0b':'#e02020';
+  const ico = type==='ok'?'ti-check':type==='warn'?'ti-alert-triangle':'ti-info-circle';
+  return c('div',{className:'toast '+type}, c('i',{className:'ti '+ico,style:{color:col,fontSize:'15px'}}), msg);
+}
+
+// ── Auth pages ────────────────────────────────────────────────────────────
+function LoginPage({onLogin, onGoSignup}) {
+  const [email,setEmail]   = useState('');
+  const [pass,setPass]     = useState('');
+  const [show,setShow]     = useState(false);
+  const [err,setErr]       = useState('');
+
+  function go() {
+    if (!email||!pass) { setErr('Enter your email and password.'); return; }
+    const u = load(UK,[]).find(u => u.email.toLowerCase()===email.toLowerCase() && u.password===pass);
+    if (u) { onLogin(u); } else { setErr('Invalid email or password.'); }
+  }
+
+  return c('div',{className:'auth-wrap'},
+    c('div',{className:'auth-card'},
+      c('div',{className:'auth-logo'}, c('h1',null,'CALTRACK'), c('p',null,'Archer Aviation -- Calibration Mgmt')),
+      err && c('div',{className:'alert a-err'}, c('i',{className:'ti ti-alert-circle'}), err),
+      c('div',{style:{display:'flex',flexDirection:'column',gap:'11px'}},
+        c('div',{className:'fg'}, c('label',null,'Archer Email'),
+          c('input',{type:'email',value:email,placeholder:'you@archer.com',
+            onChange:e=>setEmail(e.target.value), onKeyDown:e=>e.key==='Enter'&&go()})),
+        c('div',{className:'fg'}, c('label',null,'Password'),
+          c('div',{style:{position:'relative'}},
+            c('input',{type:show?'text':'password',value:pass,placeholder:'Password',style:{paddingRight:'34px'},
+              onChange:e=>setPass(e.target.value), onKeyDown:e=>e.key==='Enter'&&go()}),
+            c('button',{onClick:()=>setShow(s=>!s),style:{position:'absolute',right:'8px',top:'50%',transform:'translateY(-50%)',background:'none',border:'none',color:'#555',padding:0}},
+              c('i',{className:'ti '+(show?'ti-eye-off':'ti-eye')})))),
+        c('button',{className:'btn-r',onClick:go,style:{width:'100%',justifyContent:'center',padding:'9px'}},
+          c('i',{className:'ti ti-login'}), 'Sign In')),
+      c('div',{className:'divider'},'new to caltrack?'),
+      c('button',{className:'btn-g',onClick:onGoSignup,style:{width:'100%',justifyContent:'center'}},
+        c('i',{className:'ti ti-user-plus'}), 'Create Account')));
+}
+
+function SignupPage({onSignup, onGoLogin}) {
+  const [step,setStep]     = useState(1);
+  const [name,setName]     = useState('');
+  const [email,setEmail]   = useState('');
+  const [inv,setInv]       = useState('');
+  const [pass,setPass]     = useState('');
+  const [conf,setConf]     = useState('');
+  const [show,setShow]     = useState(false);
+  const [err,setErr]       = useState('');
+
+  const emailOk = email.toLowerCase().endsWith('@'+DOMAIN);
+  const score   = pwScore(pass);
+
+  function step1() {
+    if (!name.trim())  { setErr('Enter your full name.'); return; }
+    if (!emailOk)      { setErr('Email must end in @'+DOMAIN+'.'); return; }
+    if (inv !== INVITE){ setErr('Incorrect invite password.'); return; }
+    if (load(UK,[]).find(u=>u.email.toLowerCase()===email.toLowerCase())) { setErr('Account already exists.'); return; }
+    setErr(''); setStep(2);
+  }
+  function step2() {
+    if (pass.length < 8)   { setErr('Password must be at least 8 characters.'); return; }
+    if (pass !== conf)     { setErr('Passwords do not match.'); return; }
+    const nu = {id:Date.now(), name:name.trim(), email:email.toLowerCase(), password:pass, role:'user', createdAt:new Date().toISOString()};
+    save(UK, load(UK,[]).concat([nu]));
+    onSignup(nu);
+  }
+
+  return c('div',{className:'auth-wrap'},
+    c('div',{className:'auth-card'},
+      c('div',{className:'auth-logo'}, c('h1',null,'CALTRACK'), c('p',null,'Create your account')),
+      c('div',{className:'step-bar'},
+        c('div',{className:'step-seg',style:{background:step>=1?'#e02020':'#2a2a2a'}}),
+        c('div',{className:'step-seg',style:{background:step>=2?'#e02020':'#2a2a2a'}})),
+      err && c('div',{className:'alert a-err'}, c('i',{className:'ti ti-alert-circle'}), err),
+
+      step===1 && c('div',{style:{display:'flex',flexDirection:'column',gap:'11px'}},
+        c('div',{className:'alert a-info'}, c('i',{className:'ti ti-shield-check'}),
+          c('span',null,'Only @'+DOMAIN+' emails. Get the invite password from your lab admin.')),
+        c('div',{className:'fg'}, c('label',null,'Full Name'),
+          c('input',{value:name, placeholder:'Jane Smith', onChange:e=>setName(e.target.value)})),
+        c('div',{className:'fg'}, c('label',null,'Archer Email'),
+          c('input',{type:'email',value:email,placeholder:'you@'+DOMAIN,onChange:e=>setEmail(e.target.value)}),
+          c('div',{className:'hint'+(emailOk?' ok':'')}, emailOk ? c('span',null,c('i',{className:'ti ti-check',style:{fontSize:'9px',marginRight:'2px'}}),'Valid Archer email') : 'Must end in @'+DOMAIN)),
+        c('div',{className:'fg'}, c('label',null,'Invite Password'),
+          c('input',{type:'password',value:inv,placeholder:'Ask your lab admin',onChange:e=>setInv(e.target.value),onKeyDown:e=>e.key==='Enter'&&step1()})),
+        c('button',{className:'btn-r',onClick:step1,style:{width:'100%',justifyContent:'center',padding:'9px'}},
+          'Continue', c('i',{className:'ti ti-arrow-right'}))),
+
+      step===2 && c('div',{style:{display:'flex',flexDirection:'column',gap:'11px'}},
+        c('div',{style:{padding:'7px 11px',background:'#161616',borderRadius:'6px',fontSize:'11px',color:'#888',display:'flex',alignItems:'center',gap:'6px'}},
+          c('i',{className:'ti ti-user',style:{color:'#e02020'}}), name+' -- '+email),
+        c('div',{className:'fg'}, c('label',null,'Choose Password'),
+          c('div',{style:{position:'relative'}},
+            c('input',{type:show?'text':'password',value:pass,placeholder:'Min 8 characters',style:{paddingRight:'34px'},onChange:e=>setPass(e.target.value)}),
+            c('button',{onClick:()=>setShow(s=>!s),style:{position:'absolute',right:'8px',top:'50%',transform:'translateY(-50%)',background:'none',border:'none',color:'#555',padding:0}},
+              c('i',{className:'ti '+(show?'ti-eye-off':'ti-eye')}))),
+          pass && c('div',null,
+            c('div',{className:'pw-bar'}, c('div',{className:'pw-fill',style:{width:(score/4*100)+'%',background:PW_COL[score]||'#2a2a2a'}})),
+            c('div',{style:{fontSize:'10px',color:PW_COL[score]||'#555',marginTop:'2px'}}, PW_LBL[score]||''))),
+        c('div',{className:'fg'}, c('label',null,'Confirm Password'),
+          c('input',{type:'password',value:conf,placeholder:'Re-enter password',onChange:e=>setConf(e.target.value),onKeyDown:e=>e.key==='Enter'&&step2()}),
+          conf && c('div',{style:{fontSize:'10px',marginTop:'2px',color:conf===pass?'#22c55e':'#ef4444'}},
+            conf===pass ? c('span',null,c('i',{className:'ti ti-check',style:{fontSize:'9px',marginRight:'2px'}}),'Passwords match') : 'Passwords do not match')),
+        c('button',{className:'btn-r',onClick:step2,style:{width:'100%',justifyContent:'center',padding:'9px'}},
+          c('i',{className:'ti ti-user-check'}), 'Create Account'),
+        c('button',{className:'btn-g btn-sm',onClick:()=>{setStep(1);setErr('');setPass('');setConf('');},style:{width:'100%',justifyContent:'center',marginTop:'2px'}},
+          c('i',{className:'ti ti-arrow-left'}), 'Back')),
+
+      c('div',{className:'divider'},'already have an account?'),
+      c('button',{className:'btn-g',onClick:onGoLogin,style:{width:'100%',justifyContent:'center'}},
+        c('i',{className:'ti ti-login'}), 'Sign In')));
+}
+
+// ── Record Modal ───────────────────────────────────────────────────────────
+function RecordModal({record, onSave, onClose}) {
+  const blank = {eid:'',ename:'',ctype:'',area:'',ldate:'',ddate:'',freq:'Annual',notes:'',owner:'',email:''};
+  const [f,setF] = useState(record || blank);
+  const upd = (k,v) => setF(prev => Object.assign({},prev,{[k]:v}));
+  const ok  = () => f.eid && f.ename && f.ctype && f.area && f.ldate && f.ddate && f.owner && f.email;
+
+  return c('div',{className:'overlay',onClick:e=>{ if(e.target===e.currentTarget) onClose(); }},
+    c('div',{className:'modal'},
+      c('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}},
+        c('span',{style:{fontSize:'14px',fontWeight:600}}, record ? 'Edit Record' : 'New Calibration Record'),
+        c('button',{className:'btn-g btn-sm',onClick:onClose}, c('i',{className:'ti ti-x'}))),
+      c('div',{className:'grid2'},
+        c('div',{className:'fg'}, c('label',null,'Equipment ID *'),     c('input',{value:f.eid,   placeholder:'EQ-001',      onChange:e=>upd('eid',  e.target.value)})),
+        c('div',{className:'fg'}, c('label',null,'Equipment Name *'),   c('input',{value:f.ename, placeholder:'Caliper',     onChange:e=>upd('ename',e.target.value)})),
+        c('div',{className:'fg'}, c('label',null,'Calibration Type *'),
+          c('select',{value:f.ctype,onChange:e=>upd('ctype',e.target.value)},
+            c('option',{value:''},'Select...'), CTYPES.map(t=>c('option',{key:t,value:t},t)))),
+        c('div',{className:'fg'}, c('label',null,'Area / Location *'),
+          c('select',{value:f.area,onChange:e=>upd('area',e.target.value)},
+            c('option',{value:''},'Select...'), AREAS.map(a=>c('option',{key:a,value:a},a)))),
+        c('div',{className:'fg'}, c('label',null,'Last Cal Date *'),    c('input',{type:'date',value:f.ldate,onChange:e=>upd('ldate',e.target.value)})),
+        c('div',{className:'fg'}, c('label',null,'Due Date *'),         c('input',{type:'date',value:f.ddate,onChange:e=>upd('ddate',e.target.value)})),
+        c('div',{className:'fg'}, c('label',null,'Frequency'),
+          c('select',{value:f.freq,onChange:e=>upd('freq',e.target.value)}, FREQS.map(x=>c('option',{key:x,value:x},x)))),
+        c('div',{className:'fg'}, c('label',null,'Responsible Person *'), c('input',{value:f.owner, placeholder:'Jane Smith', onChange:e=>upd('owner',e.target.value)})),
+        c('div',{className:'fg full'}, c('label',null,'Email Recipient *'), c('input',{type:'email',value:f.email,placeholder:'jane@archer.com',onChange:e=>upd('email',e.target.value)})),
+        c('div',{className:'fg full'}, c('label',null,'Notes'), c('textarea',{value:f.notes,placeholder:'Additional notes...',onChange:e=>upd('notes',e.target.value)}))),
+      c('div',{style:{display:'flex',justifyContent:'flex-end',gap:'8px',marginTop:'14px'}},
+        c('button',{className:'btn-g',onClick:onClose},'Cancel'),
+        c('button',{className:'btn-r',onClick:()=>{ if(ok()) onSave(f); else alert('Fill all required fields (*).'); }},
+          c('i',{className:'ti ti-device-floppy'}), record ? 'Update' : 'Add Record'))));
+}
+
+// ── Delete Modal ───────────────────────────────────────────────────────────
+function DelModal({name, onConfirm, onClose}) {
+  return c('div',{className:'overlay'},
+    c('div',{className:'modal',style:{maxWidth:'360px',borderTopColor:'#ef4444'}},
+      c('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'14px'}},
+        c('span',{style:{fontSize:'14px',fontWeight:600,color:'#ef4444'}},'Delete Record'),
+        c('button',{className:'btn-g btn-sm',onClick:onClose}, c('i',{className:'ti ti-x'}))),
+      c('p',{style:{color:'#888',fontSize:'12px',marginBottom:'16px'}}, 'Remove "'+name+'"? This cannot be undone.'),
+      c('div',{style:{display:'flex',justifyContent:'flex-end',gap:'8px'}},
+        c('button',{className:'btn-g',onClick:onClose},'Cancel'),
+        c('button',{className:'btn-d',onClick:onConfirm}, c('i',{className:'ti ti-trash'}), 'Delete'))));
+}
+
+// ── Email Preview Modal ────────────────────────────────────────────────────
+function EmailModal({rec, onClose}) {
+  const ov   = rec.status === 'Overdue';
+  const days = Math.abs(daysTil(rec.ddate));
+  const body = 'TO: '+rec.email+'\nSUBJECT: [CalTrack] '+(ov?'OVERDUE':'Due Soon')+' -- '+rec.eid
+    +'\n\nEquipment ID:   '+rec.eid
+    +'\nEquipment Name: '+rec.ename
+    +'\nCal Type:       '+rec.ctype
+    +'\nArea:           '+rec.area
+    +'\nDue Date:       '+fmt(rec.ddate)+' ('+(ov ? days+' days overdue' : days+' days remaining')+')'
+    +(rec.notes ? '\nNotes:          '+rec.notes : '')
+    +'\n\nPlease schedule calibration immediately.\n-- CalTrack / Archer Aviation';
+
+  return c('div',{className:'overlay',onClick:e=>{ if(e.target===e.currentTarget) onClose(); }},
+    c('div',{className:'modal',style:{maxWidth:'480px'}},
+      c('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'14px'}},
+        c('span',{style:{fontSize:'14px',fontWeight:600}},'Email Reminder Preview'),
+        c('button',{className:'btn-g btn-sm',onClick:onClose}, c('i',{className:'ti ti-x'}))),
+      c('p',{style:{fontSize:'10px',color:'#555',marginBottom:'5px'}},'Auto-sent when status becomes Due Soon or Overdue.'),
+      c('div',{className:'eprev'}, body)));
+}
+
+// ── Dashboard ──────────────────────────────────────────────────────────────
+function Dashboard({records, setRecords, user, warn, toast}) {
+  const [q,setQ]         = useState('');
+  const [fa,setFa]       = useState('');
+  const [ft,setFt]       = useState('');
+  const [fs,setFs]       = useState('');
+  const [fd,setFd]       = useState('');
+  const [sc,setSc]       = useState('ddate');
+  const [sd,setSd]       = useState('asc');
+  const [modal,setModal] = useState(null);
+  const [editR,setEditR] = useState(null);
+  const [delId,setDelId] = useState(null);
+  const [emId,setEmId]   = useState(null);
+  const nid = useRef(1000);
+
+  const rich = useMemo(()=> records.map(r=>Object.assign({},r,{status:getStatus(r.ddate,warn)})), [records,warn]);
+
+  const rows = useMemo(()=>{
+    let r = rich.slice();
+    if (q)  r = r.filter(x => JSON.stringify(x).toLowerCase().includes(q.toLowerCase()));
+    if (fa) r = r.filter(x => x.area  === fa);
+    if (ft) r = r.filter(x => x.ctype === ft);
+    if (fs) r = r.filter(x => x.status=== fs);
+    if (fd==='7')  r = r.filter(x => { const d=daysTil(x.ddate); return d>=0&&d<=7; });
+    if (fd==='30') r = r.filter(x => { const d=daysTil(x.ddate); return d>=0&&d<=30; });
+    if (fd==='ov') r = r.filter(x => daysTil(x.ddate)<0);
+    r.sort((a,b)=>{ const av=a[sc]||'',bv=b[sc]||''; return sd==='asc'?av.localeCompare(bv):bv.localeCompare(av); });
+    return r;
+  }, [rich,q,fa,ft,fs,fd,sc,sd]);
+
+  const stats = useMemo(()=>({
+    total: rich.length,
+    cur:   rich.filter(r=>r.status==='Current').length,
+    soon:  rich.filter(r=>r.status==='Due Soon').length,
+    ov:    rich.filter(r=>r.status==='Overdue').length,
+  }), [rich]);
+
+  function sortBy(col) { if(sc===col) setSd(d=>d==='asc'?'desc':'asc'); else { setSc(col); setSd('asc'); } }
+  function si(col) { return sc===col ? (sd==='asc'?' ^':' v') : ''; }
+  const hasF = q||fa||ft||fs||fd;
+
+  function saveRec(form) {
+    let next;
+    if (editR) {
+      next = records.map(x => x.id===editR.id ? Object.assign({},form,{id:x.id}) : x);
+      toast('Record updated.','ok');
+    } else {
+      next = records.concat([Object.assign({},form,{id:nid.current++})]);
+      toast('Record added.','ok');
+    }
+    setRecords(next); save(RK,next); setModal(null); setEditR(null);
+  }
+
+  function doDelete(id) {
+    const next = records.filter(x=>x.id!==id);
+    setRecords(next); save(RK,next); toast('Record deleted.','warn'); setDelId(null);
+  }
+
+  function exportCSV() {
+    const hd = ['Equipment ID','Name','Type','Area','Last Cal','Due Date','Frequency','Status','Responsible','Email','Notes'];
+    const rs  = records.map(r => [r.eid,r.ename,r.ctype,r.area,r.ldate,r.ddate,r.freq,getStatus(r.ddate,warn),r.owner,r.email,r.notes||'']);
+    const csv = [hd].concat(rs).map(r => r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a   = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='caltrack.csv'; a.click();
+    toast('CSV exported.','ok');
+  }
+
+  function exportXLS() {
+    const hd = ['Equipment ID','Name','Type','Area','Last Cal','Due Date','Frequency','Status','Responsible','Email','Notes'];
+    const rs  = records.map(r => [r.eid,r.ename,r.ctype,r.area,r.ldate,r.ddate,r.freq,getStatus(r.ddate,warn),r.owner,r.email,r.notes||'']);
+    let t = '<table><tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rs.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+    const a = document.createElement('a'); a.href='data:application/vnd.ms-excel;charset=utf-8,'+encodeURIComponent(t); a.download='caltrack.xls'; a.click();
+    toast('Excel exported.','ok');
+  }
+
+  const delRec = rich.find(r=>r.id===delId);
+  const emRec  = rich.find(r=>r.id===emId);
+
+  const COLS = [['eid','ID'],['ename','Name'],['ctype','Type'],['area','Area'],['ldate','Last Cal'],['ddate','Due Date'],['freq','Freq'],['status','Status'],['owner','Owner']];
+  const SCARDS = [['Total',stats.total,'#e02020'],['Current',stats.cur,'#22c55e'],['Due Soon',stats.soon,'#f59e0b'],['Overdue',stats.ov,'#ef4444']];
+
+  return c('div',null,
+    c('div',{className:'page-head'},
+      c('div',null,
+        c('div',{className:'page-title'},'Dashboard'),
+        c('div',{className:'page-sub'}, new Date().toDateString()+' -- '+user.name)),
+      c('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}},
+        c('button',{className:'btn-g btn-sm',onClick:exportCSV},  c('i',{className:'ti ti-file-type-csv'}),  'CSV'),
+        c('button',{className:'btn-g btn-sm',onClick:exportXLS},  c('i',{className:'ti ti-table-export'}),   'Excel'),
+        c('button',{className:'btn-r btn-sm',onClick:()=>{setEditR(null);setModal('rec');}}, c('i',{className:'ti ti-plus'}), 'Add Record'))),
+
+    c('div',{className:'stats'},
+      SCARDS.map(([l,v,col]) =>
+        c('div',{key:l,className:'stat',style:{borderTopColor:col}},
+          c('div',{className:'stat-n',style:{color:col}}, v),
+          c('div',{className:'stat-l'}, l)))),
+
+    c('div',{className:'card'},
+      c('div',{className:'filters'},
+        c('div',{className:'sw'},
+          c('i',{className:'ti ti-search'}),
+          c('input',{placeholder:'Search...',value:q,onChange:e=>setQ(e.target.value)})),
+        c('select',{value:fa,onChange:e=>setFa(e.target.value)},
+          c('option',{value:''},'All Areas'), AREAS.map(a=>c('option',{key:a,value:a},a))),
+        c('select',{value:ft,onChange:e=>setFt(e.target.value)},
+          c('option',{value:''},'All Types'), CTYPES.map(t=>c('option',{key:t,value:t},t))),
+        c('select',{value:fs,onChange:e=>setFs(e.target.value)},
+          c('option',{value:''},'All Status'),
+          c('option',{value:'Current'},'Current'),
+          c('option',{value:'Due Soon'},'Due Soon'),
+          c('option',{value:'Overdue'},'Overdue')),
+        c('select',{value:fd,onChange:e=>setFd(e.target.value)},
+          c('option',{value:''},'Due Date Filter'),
+          c('option',{value:'7'},'Next 7 days'),
+          c('option',{value:'30'},'Next 30 days'),
+          c('option',{value:'ov'},'Overdue only')),
+        hasF && c('button',{className:'btn-g btn-sm',onClick:()=>{setQ('');setFa('');setFt('');setFs('');setFd('');}},
+          c('i',{className:'ti ti-x'}), 'Clear')),
+
+      rows.length === 0
+        ? c('div',{className:'empty'}, c('i',{className:'ti ti-database-off'}), c('p',null,'No records found.'))
+        : c('div',{style:{overflowX:'auto'}},
+            c('table',null,
+              c('thead',null,
+                c('tr',null,
+                  COLS.map(([k,l]) => c('th',{key:k,onClick:()=>sortBy(k)}, l, si(k))),
+                  c('th',null,'Actions'))),
+              c('tbody',null,
+                rows.map(r => {
+                  const rc = r.status==='Overdue'?'row-ov':r.status==='Due Soon'?'row-soon':'';
+                  const showEm = r.status==='Due Soon'||r.status==='Overdue';
+                  return c('tr',{key:r.id,className:rc},
+                    c('td',null, c('span',{className:'tag'}, r.eid)),
+                    c('td',{title:r.ename}, r.ename),
+                    c('td',null, r.ctype),
+                    c('td',null, r.area),
+                    c('td',null, fmt(r.ldate)),
+                    c('td',{style:{fontFamily:'monospace',fontSize:'10px'}}, fmt(r.ddate)),
+                    c('td',null, r.freq),
+                    c('td',null, c(StatusBadge,{status:r.status})),
+                    c('td',null, r.owner),
+                    c('td',null,
+                      c('div',{className:'ab'},
+                        c('button',{className:'btn-g btn-sm',title:'Edit',onClick:()=>{setEditR(r);setModal('rec');}},
+                          c('i',{className:'ti ti-edit'})),
+                        showEm && c('button',{className:'btn-g btn-sm',title:'Email preview',
+                          style:{color:'#f59e0b',borderColor:'#451a03'},onClick:()=>setEmId(r.id)},
+                          c('i',{className:'ti ti-mail'})),
+                        c('button',{className:'btn-g btn-sm',title:'Delete',
+                          style:{color:'#ef4444',borderColor:'#3a1010'},onClick:()=>setDelId(r.id)},
+                          c('i',{className:'ti ti-trash'})))));
+                }))))),
+
+    modal==='rec' && c(RecordModal,{record:editR, onSave:saveRec, onClose:()=>{setModal(null);setEditR(null);}}),
+    delId && c(DelModal,{name:delRec?delRec.ename:'', onConfirm:()=>doDelete(delId), onClose:()=>setDelId(null)}),
+    emId && emRec && c(EmailModal,{rec:emRec, onClose:()=>setEmId(null)}));
+}
+
+// ── Reports ────────────────────────────────────────────────────────────────
+function Reports({records, warn}) {
+  const rich    = useMemo(()=> records.map(r=>Object.assign({},r,{status:getStatus(r.ddate,warn)})), [records,warn]);
+  const alerts  = rich.filter(r=>r.status!=='Current').sort((a,b)=>new Date(a.ddate)-new Date(b.ddate));
+  const byArea  = useMemo(()=>{
+    const m = {};
+    rich.forEach(r=>{
+      if(!m[r.area]) m[r.area] = {area:r.area,total:0,cur:0,soon:0,ov:0};
+      m[r.area].total++;
+      if(r.status==='Current')  m[r.area].cur++;
+      if(r.status==='Due Soon') m[r.area].soon++;
+      if(r.status==='Overdue')  m[r.area].ov++;
+    });
+    return Object.values(m);
+  }, [rich]);
+
+  return c('div',null,
+    c('div',{className:'page-head'},
+      c('div',null, c('div',{className:'page-title'},'Reports & Alerts'), c('div',{className:'page-sub'}, new Date().toDateString()))),
+    c('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}},
+
+      c('div',{className:'card'},
+        c('div',{style:{fontSize:'9px',color:'#555',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'12px'}}, 'Active Alerts ('+alerts.length+')'),
+        alerts.length === 0
+          ? c('p',{style:{color:'#22c55e',fontSize:'12px'}}, c('i',{className:'ti ti-circle-check',style:{marginRight:'5px'}}), 'All calibrations current.')
+          : c('div',{style:{display:'flex',flexDirection:'column',gap:'6px'}},
+              alerts.map(r =>
+                c('div',{key:r.id,style:{padding:'8px 10px',background:'#0a0a0a',borderRadius:'6px',borderLeft:'3px solid '+(r.status==='Overdue'?'#ef4444':'#f59e0b')}},
+                  c('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'6px'}},
+                    c('div',null,
+                      c('div',{style:{fontWeight:500,fontSize:'12px',color:r.status==='Overdue'?'#ef4444':'#f59e0b'}}, r.eid+' -- '+r.ename),
+                      c('div',{style:{fontSize:'10px',color:'#555',marginTop:'1px'}}, r.area+' / '+r.owner)),
+                    c('div',{style:{textAlign:'right',flexShrink:0}},
+                      c(StatusBadge,{status:r.status}),
+                      c('div',{style:{fontSize:'9px',color:'#555',marginTop:'3px',fontFamily:'monospace'}}, fmt(r.ddate)))))))),
+
+      c('div',{className:'card'},
+        c('div',{style:{fontSize:'9px',color:'#555',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'12px'}}, 'Status by Area'),
+        c('table',{style:{width:'100%',fontSize:'11px'}},
+          c('thead',null,
+            c('tr',null,
+              ['Area','Total','OK','Soon','Overdue'].map(h =>
+                c('th',{key:h,style:{padding:'5px 7px',color:'#555',fontSize:'9px',textTransform:'uppercase',textAlign:'left',borderBottom:'1px solid #222',cursor:'default'}}, h)))),
+          c('tbody',null,
+            byArea.map(b =>
+              c('tr',{key:b.area,style:{borderBottom:'1px solid #161616'}},
+                c('td',{style:{padding:'6px 7px',fontWeight:500}},           b.area),
+                c('td',{style:{padding:'6px 7px',fontFamily:'monospace'}},   b.total),
+                c('td',{style:{padding:'6px 7px',color:'#22c55e',fontFamily:'monospace'}}, b.cur),
+                c('td',{style:{padding:'6px 7px',color:'#f59e0b',fontFamily:'monospace'}}, b.soon),
+                c('td',{style:{padding:'6px 7px',color:'#ef4444',fontFamily:'monospace'}}, b.ov))))))));
+}
+
+// ── Admin ──────────────────────────────────────────────────────────────────
+function Admin({warn, setWarn, users}) {
+  const [local,setLocal]   = useState(warn);
+  const [saved,setSaved]   = useState(false);
+  function doSave() { setWarn(local); setSaved(true); setTimeout(()=>setSaved(false),2500); }
+
+  return c('div',null,
+    c('div',{className:'page-head'},
+      c('div',null, c('div',{className:'page-title'},'Admin Settings'), c('div',{className:'page-sub'},'Configuration'))),
+    c('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}},
+
+      c('div',{className:'card'},
+        c('div',{style:{fontSize:'9px',color:'#555',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'12px'}}, 'Reminder Timing'),
+        c('p',{style:{fontSize:'11px',color:'#888',marginBottom:'11px'}}, 'Days before due date to flag as Due Soon.'),
+        c('div',{style:{display:'flex',gap:'5px',flexWrap:'wrap',marginBottom:'11px'}},
+          [7,14,30,60].map(d =>
+            c('button',{key:d, className:local===d?'btn-r btn-sm':'btn-g btn-sm', onClick:()=>setLocal(d)}, d+' days'))),
+        c('div',{className:'fg',style:{maxWidth:'120px',marginBottom:'11px'}},
+          c('label',null,'Custom Days'),
+          c('input',{type:'number',min:'1',max:'365',value:local,onChange:e=>setLocal(Number(e.target.value))})),
+        saved && c('div',{className:'alert a-ok',style:{marginBottom:'9px'}}, c('i',{className:'ti ti-check'}), 'Saved.'),
+        c('button',{className:'btn-r btn-sm',onClick:doSave}, c('i',{className:'ti ti-device-floppy'}), 'Save Settings')),
+
+      c('div',{className:'card'},
+        c('div',{style:{fontSize:'9px',color:'#555',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'12px'}}, 'Status Logic'),
+        c('div',{style:{display:'flex',flexDirection:'column',gap:'6px'}},
+          [['Current','More than '+local+' days away','#22c55e','#052e16','#14532d','ti-circle-check'],
+           ['Due Soon','Within '+local+' days',        '#f59e0b','#1c1308','#451a03','ti-clock-exclamation'],
+           ['Overdue', 'Past due date',                '#ef4444','#1a0505','#450a0a','ti-alert-triangle']
+          ].map(([lbl,desc,col,bg,bdr,ico]) =>
+            c('div',{key:lbl,style:{display:'flex',alignItems:'center',gap:'8px',padding:'8px 10px',background:bg,borderRadius:'6px',border:'1px solid '+bdr}},
+              c('i',{className:'ti '+ico,style:{color:col,fontSize:'16px',flexShrink:0}}),
+              c('div',null,
+                c('div',{style:{fontWeight:500,fontSize:'11px',color:col}}, lbl),
+                c('div',{style:{fontSize:'10px',color:'#888'}}, desc)))))),
+
+      c('div',{className:'card'},
+        c('div',{style:{fontSize:'9px',color:'#555',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'12px'}}, 'Registered Users ('+users.length+')'),
+        users.length === 0
+          ? c('p',{style:{fontSize:'11px',color:'#555'}}, 'No accounts yet.')
+          : c('div',{style:{display:'flex',flexDirection:'column',gap:'5px'}},
+              users.map(u =>
+                c('div',{key:u.id,style:{display:'flex',alignItems:'center',gap:'8px',padding:'7px 9px',background:'#0a0a0a',borderRadius:'6px',border:'1px solid #222'}},
+                  c('div',{className:'av'}, ini(u.name)),
+                  c('div',{style:{flex:1,minWidth:0}},
+                    c('div',{style:{fontWeight:500,fontSize:'12px'}}, u.name),
+                    c('div',{style:{fontSize:'10px',color:'#555',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontFamily:'monospace'}}, u.email)),
+                  c('span',{className:'tag'}, u.role||'user'))))),
+
+      c('div',{className:'card'},
+        c('div',{style:{fontSize:'9px',color:'#555',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'12px'}}, 'Access Control'),
+        c('div',{style:{fontSize:'11px',color:'#888',lineHeight:'1.8'}},
+          c('div',{style:{marginBottom:'4px'}}, c('span',{style:{color:'#e02020',fontWeight:500}}, 'Domain: '), '@'+DOMAIN+' emails only'),
+          c('div',{style:{marginBottom:'4px'}}, c('span',{style:{color:'#e02020',fontWeight:500}}, 'Invite Password: '),
+            c('span',{style:{fontFamily:'monospace',color:'#e8e8e8'}}, 'password123')),
+          c('div',{style:{marginTop:'8px',padding:'8px',background:'#0a0a0a',borderRadius:'6px',border:'1px solid #222',fontSize:'10px',color:'#555'}},
+            'Share the invite password with teammates. They sign up with their @'+DOMAIN+' email and set their own login password.')))));
+}
+
+// ── App Shell ──────────────────────────────────────────────────────────────
+function App() {
+  const [authPage,setAuthPage] = useState('login');
+  const [user,setUser]         = useState(null);
+  const [page,setPage]         = useState('dashboard');
+  const [records,setRecords]   = useState(()=>load(RK,SEED));
+  const [users,setUsers]       = useState(()=>load(UK,[]));
+  const [warn,setWarnState]    = useState(()=>load(SK,{warn:30}).warn);
+  const [toast,setToast]       = useState(null);
+
+  function showToast(msg,type) { setToast({msg,type,k:Date.now()}); }
+  function handleLogin(u)      { setUser(u); setPage('dashboard'); }
+  function handleSignup(u)     { setUsers(load(UK,[])); setUser(u); setPage('dashboard'); showToast('Welcome, '+u.name.split(' ')[0]+'!'); }
+  function handleLogout()      { setUser(null); setAuthPage('login'); }
+  function setWarn(d)          { setWarnState(d); save(SK,{warn:d}); }
+
+  if (!user) {
+    if (authPage==='login') return c(LoginPage,  {onLogin:handleLogin, onGoSignup:()=>setAuthPage('signup')});
+    return                         c(SignupPage, {onSignup:handleSignup, onGoLogin:()=>setAuthPage('login')});
+  }
+
+  const NAV = [
+    {id:'dashboard',label:'Dashboard',      icon:'ti-layout-dashboard'},
+    {id:'reports',  label:'Reports & Alerts',icon:'ti-chart-bar'},
+    {id:'admin',    label:'Admin Settings',  icon:'ti-settings'},
+  ];
+
+  return c('div',null,
+    c('nav',{className:'sidebar'},
+      c('div',{className:'sb-head'},
+        c('div',{className:'sb-title'},'CALTRACK'),
+        c('div',{className:'sb-sub'},'Archer Aviation')),
+      c('div',{style:{padding:'8px 0',flex:1}},
+        NAV.map(n =>
+          c('div',{key:n.id,className:'nav-item'+(page===n.id?' on':''),onClick:()=>setPage(n.id)},
+            c('i',{className:'ti '+n.icon}), n.label))),
+      c('div',{className:'sb-foot'},
+        c('div',{style:{display:'flex',alignItems:'center',gap:'7px',marginBottom:'9px'}},
+          c('div',{className:'av'}, ini(user.name)),
+          c('div',null,
+            c('div',{style:{fontSize:'12px',fontWeight:500,color:'#e8e8e8'}}, user.name),
+            c('div',{style:{fontSize:'9px',color:'#555',fontFamily:'monospace',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'130px'}}, user.email))),
+        c('button',{className:'btn-g btn-sm',onClick:handleLogout,style:{width:'100%',justifyContent:'center'}},
+          c('i',{className:'ti ti-logout'}), 'Sign Out'))),
+
+    c('main',{className:'main'},
+      page==='dashboard' && c(Dashboard,{records,setRecords,user,warn,toast:showToast}),
+      page==='reports'   && c(Reports,  {records,warn}),
+      page==='admin'     && c(Admin,    {warn,setWarn,users})),
+
+    toast && c(Toast,{key:toast.k, msg:toast.msg, type:toast.type, onDone:()=>setToast(null)}));
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(c(App));
+</script>
+</body>
+</html>
